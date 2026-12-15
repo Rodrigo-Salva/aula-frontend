@@ -1,0 +1,35 @@
+export default defineNuxtConfig({
+  compatibilityDate: '2026-11-01',
+  devtools: { enabled: true },
+  devServer: { port: 5173 },
+  ssr: false,
+  css: ['~/assets/css/main.css'],
+  app: {
+    head: {
+      htmlAttrs: { lang: 'es' },
+      titleTemplate: '%s · Aula',
+      meta: [
+        { name: 'description', content: 'Plataforma de gestión escolar Aula' },
+        { name: 'theme-color', content: '#176b52' },
+        { name: 'mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
+      ],
+      link: [
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'icon', href: '/icons/aula.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/icons/aula-maskable.svg' },
+      ],
+    },
+  },
+  runtimeConfig: {
+    public: {
+      apiBase: 'http://127.0.0.1:8000/api/v1',
+      platformApiBase: 'http://127.0.0.1:8000/api/platform/v1',
+      schoolSlug: 'demo',
+    },
+  },
+  typescript: {
+    typeCheck: true,
+    strict: true,
+  },
+})
