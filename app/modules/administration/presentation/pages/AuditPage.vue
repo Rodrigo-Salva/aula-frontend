@@ -1,0 +1,15 @@
+<script setup lang="ts">
+import { Eye, History } from '@lucide/vue'
+import type { ApiList } from '~/shared/api/contracts'
+import { formatDate } from '~/shared/utils/format'
+import { useAdministrationGateway } from '../../application/useAdministrationGateway'
+import type { AuditLog } from '../../domain/administration.types'
+
+const gateway=useAdministrationGateway();const{show}=useToast();const rows=ref<AuditLog[]>([]);const meta=ref<ApiList<AuditLog>['meta']>();const types=ref<string[]>([]);const type=ref('');const page=ref(1);const loading=ref(true);const selected=ref<AuditLog|null>(null);const open=ref(false)
+async function load(){loading.value=true;try{const response=await gateway.audit({type:type.value||undefined,page:page.value,per_page:25});rows.value=response.data;meta.value=response.meta;types.value=response.meta_types||types.value}catch(error){show('No pudimos cargar auditoría',(error as Error).message,'error')}finally{loading.value=false}}
+watch(type,()=>{page.value=1;load()});onMounted(load);function detail(item:AuditLog){selected.value=item;open.value=true}function changePage(value:number){page.value=value;load()}
+</script>
+
+<template><div><AppPageHeader title="Auditoría" description="Trazabilidad inmutable de cambios sensibles y su responsable." /><div class="toolbar"><select v-model="type" class="select"><option value="">Todos los recursos</option><option v-for="item in types" :key="item" :value="item">{{item.split('\\').at(-1)}}</option></select><span class="secondary">{{meta?.total||0}} eventos</span></div><section class="card"><div v-if="loading" class="card-body"><div class="skeleton" style="height:320px" /></div><div v-else-if="rows.length" class="table-wrap"><table class="data-table"><thead><tr><th>Evento</th><th>Recurso</th><th>Responsable</th><th>Fecha</th><th /></tr></thead><tbody><tr v-for="item in rows" :key="item.id"><td><span class="badge badge--info">{{item.action}}</span></td><td>{{item.subject_type.split('\\').at(-1)}} #{{item.subject_id||'—'}}</td><td>{{item.user?.name||'Sistema'}}</td><td>{{formatDate(item.created_at)}}</td><td><button class="icon-button" title="Ver cambios" @click="detail(item)"><Eye :size="17" /></button></td></tr></tbody></table></div><AppEmptyState v-else title="No hay eventos"><History /></AppEmptyState><AppPagination :meta="meta" @change="changePage" /></section><AppModal :open="open" title="Detalle de auditoría" :description="selected?`${selected.action} · ${selected.subject_type.split('\\').at(-1)}`:''" @close="open=false"><div class="audit-detail"><section><h3>Antes</h3><pre>{{JSON.stringify(selected?.before||{},null,2)}}</pre></section><section><h3>Después</h3><pre>{{JSON.stringify(selected?.after||{},null,2)}}</pre></section></div></AppModal></div></template>
+
+<style scoped>.audit-detail{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.audit-detail section{min-width:0}.audit-detail h3{font-size:14px}.audit-detail pre{overflow:auto;max-height:420px;padding:12px;border-radius:9px;background:#102d25;color:#eef8f3;font-size:11px;white-space:pre-wrap}@media(max-width:650px){.audit-detail{grid-template-columns:1fr}}</style>
