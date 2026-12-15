@@ -1,0 +1,22 @@
+{
+  "name": "Aula · Gestión escolar",
+  "short_name": "Aula",
+  "description": "Plataforma integral de gestión escolar",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f4ef",
+  "theme_color": "#176b52",
+  "lang": "es-PE",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/icons/aula.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/aula-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Estudiantes", "url": "/students" },
+    { "name": "Asistencia", "url": "/attendance" },
+    { "name": "Comunicados", "url": "/announcements" }
+  ]
+}
