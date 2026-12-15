@@ -1,0 +1,14 @@
+<script setup lang="ts">
+import { ArrowLeft, LockKeyhole } from '@lucide/vue'
+import { useAuthenticationGateway } from '../../application/useAuthenticationGateway'
+import type { ApiValidationError } from '~/shared/api/contracts'
+
+const route = useRoute(); const authentication = useAuthenticationGateway()
+const form = reactive({ email: String(route.query.email || ''), token: String(route.query.token || ''), password: '', password_confirmation: '' })
+const loading=ref(false);const done=ref(false);const errors=ref<Record<string,string[]>>({});const error=ref('')
+async function submit(){loading.value=true;errors.value={};error.value='';try{await authentication.resetPassword(form);done.value=true}catch(reason){const api=reason as ApiValidationError;error.value=api.message;errors.value=api.errors||{}}finally{loading.value=false}}
+</script>
+
+<template><section class="auth-card"><NuxtLink to="/login" class="back-link"><ArrowLeft :size="17" /> Volver al ingreso</NuxtLink><h1>Nueva contraseña</h1><p>Crea una contraseña de al menos 10 caracteres con letras y números.</p><div v-if="done" class="form-alert success"><strong>Contraseña actualizada.</strong><br><NuxtLink to="/login">Ya puedes iniciar sesión.</NuxtLink></div><form v-else @submit.prevent="submit"><div v-if="error" class="form-alert">{{error}}</div><div class="field"><label>Correo</label><input v-model.trim="form.email" type="email" required><span v-if="errors.email" class="field-error">{{errors.email[0]}}</span></div><div class="field"><label>Nueva contraseña</label><div class="input-with-icon"><LockKeyhole :size="18"/><input v-model="form.password" type="password" autocomplete="new-password" required minlength="10"></div><span v-if="errors.password" class="field-error">{{errors.password[0]}}</span></div><div class="field"><label>Confirmar contraseña</label><input v-model="form.password_confirmation" type="password" autocomplete="new-password" required></div><button class="button" :disabled="loading||!form.token">{{loading?'Guardando…':'Guardar contraseña'}}</button></form></section></template>
+
+<style scoped>.auth-card{width:min(460px,calc(100% - 32px));margin:auto;padding:32px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow)}.auth-card h1{margin:24px 0 8px}.auth-card>p{margin:0 0 24px;color:var(--muted)}form{display:grid;gap:16px}.back-link{display:flex;align-items:center;gap:6px;color:var(--primary);font-weight:700}.input-with-icon{position:relative}.input-with-icon svg{position:absolute;top:50%;left:13px;transform:translateY(-50%);color:var(--muted)}.input-with-icon input{width:100%;padding-left:42px}.form-alert{padding:12px;border-radius:10px;background:var(--danger-soft);color:var(--danger)}.success{background:var(--primary-soft);color:var(--primary)}</style>
