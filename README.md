@@ -34,7 +34,7 @@ npm run build
 
 ## Módulos incluidos
 
-- Inicio de sesión con token Sanctum, navegación y acciones según permisos dinámicos.
+- Inicio de sesión con token Sanctum, verificación TOTP en dos pasos, códigos de recuperación de un solo uso, revisión/cierre de sesiones activas y acciones según permisos dinámicos.
 - Consola central independiente para aprovisionar, editar, suspender y reactivar colegios.
 - Panel administrativo y ocupación de secciones.
 - Gestión de estudiantes, expedientes privados e importación CSV transaccional.
@@ -48,6 +48,7 @@ npm run build
 - Configuración de identidad institucional.
 - Portal familiar limitado a estudiantes vinculados y períodos publicados.
 - PWA instalable con pantalla sin conexión; ninguna respuesta autenticada de API se almacena en caché.
+- Cookies de autenticación `SameSite=Strict`, seguras en producción y con vigencia limitada; CSP con nonce, protección contra framing y cabeceras defensivas mediante `nuxt-security`.
 - UX consistente: confirmaciones propias, motivos auditables, toasts accesibles de éxito/error, validación detallada dentro de modales, foco controlado y pantalla global de recuperación ante errores.
 - Listas responsivas con carga progresiva, estados vacíos, filtros, paginación, desplazamiento táctil y acciones accesibles en móvil.
 
