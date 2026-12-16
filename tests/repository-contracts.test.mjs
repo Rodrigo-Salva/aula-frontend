@@ -5,6 +5,16 @@ import { describe, it } from 'node:test'
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 
 describe('HTTP repository contracts', () => {
+  it('covers hardened authentication and session management', () => {
+    const repository = read('../app/modules/authentication/infrastructure/auth.repository.ts')
+    const cookie = read('../app/shared/security/authCookie.ts')
+    for (const endpoint of ['/auth/sessions', '/auth/two-factor/setup', '/auth/two-factor/confirm', '/auth/two-factor']) assert.ok(repository.includes(endpoint), endpoint)
+    assert.match(repository, /two_factor_code/)
+    assert.match(cookie, /sameSite:\s*'strict'/)
+    assert.match(cookie, /secure:\s*import\.meta\.env\.PROD/)
+    assert.match(cookie, /maxAge:\s*60 \* 60 \* 12/)
+  })
+
   it('covers the complete admission workflow', () => {
     const source = read('../app/modules/admissions/infrastructure/admissions.repository.ts')
     for (const endpoint of ['/admissions', '/evaluations', '/documents', '/enroll', '/admission-documents/']) assert.ok(source.includes(endpoint), endpoint)
