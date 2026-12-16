@@ -1,9 +1,10 @@
 import { normalizeApiError } from '~/shared/api/errors'
+import { authCookieOptions } from '~/shared/security/authCookie'
 
 /** Adaptador HTTP único: URL base, token, errores y expiración de sesión. */
 export function useApiClient() {
   const config = useRuntimeConfig()
-  const token = useCookie<string | null>('aula_token', { sameSite: 'lax' })
+  const token = useCookie<string | null>('aula_token', authCookieOptions())
   const validation = useValidationFeedback()
 
   async function request<T>(path: string, options: Parameters<typeof $fetch<T>>[1] = {}): Promise<T> {

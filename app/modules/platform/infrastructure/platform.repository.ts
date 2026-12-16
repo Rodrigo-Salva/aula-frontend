@@ -1,9 +1,10 @@
 import { normalizeApiError } from '~/shared/api/errors'
+import { authCookieOptions } from '~/shared/security/authCookie'
 import type { PlatformAdmin, PlatformSchool, PlatformSchoolPayload } from '../domain/platform.types'
 
 export function createPlatformRepository() {
   const config = useRuntimeConfig()
-  const token = useCookie<string | null>('aula_platform_token', { sameSite: 'lax' })
+  const token = useCookie<string | null>('aula_platform_token', authCookieOptions())
   const validation = useValidationFeedback()
 
   async function request<T>(path: string, options: Parameters<typeof $fetch<T>>[1] = {}) {
