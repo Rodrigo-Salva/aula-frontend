@@ -1,8 +1,25 @@
+const developmentConnectSources = process.env.NODE_ENV === 'development'
+  ? ['http://127.0.0.1:*', 'http://localhost:*', 'ws:', 'wss:']
+  : []
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
   devtools: { enabled: true },
   devServer: { port: 5173 },
   ssr: false,
+  modules: ['nuxt-security'],
+  security: {
+    strict: true,
+    headers: {
+      contentSecurityPolicy: {
+        'connect-src': ["'self'", 'https:', ...developmentConnectSources],
+        'frame-ancestors': ["'none'"],
+        'img-src': ["'self'", 'data:', 'blob:'],
+        'style-src': ["'self'", "'unsafe-inline'"],
+      },
+      referrerPolicy: 'strict-origin-when-cross-origin',
+    },
+  },
   css: ['~/assets/css/main.css'],
   app: {
     head: {
