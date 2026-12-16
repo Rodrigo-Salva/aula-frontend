@@ -1,18 +1,19 @@
 import { useApiClient } from '~/core/http/useApiClient'
 import type { User } from '../domain/auth.types'
 import { createAuthRepository } from '../infrastructure/auth.repository'
+import { authCookieOptions } from '~/shared/security/authCookie'
 
 export function useAuthSession() {
   const user = useState<User | null>('auth-user', () => null)
-  const token = useCookie<string | null>('aula_token', { sameSite: 'lax' })
+  const token = useCookie<string | null>('aula_token', authCookieOptions())
   const loading = useState('auth-loading', () => false)
   const initialized = useState('auth-initialized', () => false)
   const repository = createAuthRepository(useApiClient())
 
-  async function login(email: string, password: string, deviceName = 'navegador') {
+  async function login(email: string, password: string, deviceName = 'navegador', twoFactorCode?: string) {
     loading.value = true
     try {
-      const response = await repository.login({ email, password, deviceName })
+      const response = await repository.login({ email, password, deviceName, twoFactorCode })
       token.value = response.data.token
       user.value = response.data.user
       initialized.value = true

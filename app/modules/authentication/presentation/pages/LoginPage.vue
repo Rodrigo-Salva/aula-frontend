@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Eye, EyeOff, GraduationCap, LockKeyhole, Mail } from '@lucide/vue'
+import { Eye, EyeOff, GraduationCap, LockKeyhole, Mail, ShieldCheck } from '@lucide/vue'
 import type { ApiValidationError } from '~/shared/api/contracts'
 import type { SchoolBrand } from '../../domain/auth.types'
 import { homePathFor } from '../../domain/authorization'
@@ -8,7 +8,8 @@ import { useAuthenticationGateway } from '../../application/useAuthenticationGat
 
 const authentication = useAuthenticationGateway()
 const { login, loading } = useAuth()
-const form = reactive({ email: '', password: '' })
+const form = reactive({ email: '', password: '', two_factor_code: '' })
+const twoFactorRequired = ref(false)
 const showPassword = ref(false)
 const error = ref('')
 const fieldErrors = ref<Record<string, string[]>>({})
@@ -25,13 +26,14 @@ async function submit() {
   error.value = ''
   fieldErrors.value = {}
   try {
-    const response = await login(form.email, form.password)
+    const response = await login(form.email, form.password, 'navegador', form.two_factor_code || undefined)
     await navigateTo(homePathFor(response.data.user.role, response.data.user.permissions))
   }
   catch (reason) {
     const apiError = reason as ApiValidationError
     error.value = apiError.message || 'No pudimos iniciar sesión.'
     fieldErrors.value = apiError.errors || {}
+    twoFactorRequired.value = Boolean(fieldErrors.value.two_factor_code)
   }
 }
 </script>
@@ -55,6 +57,14 @@ async function submit() {
               <input id="email" v-model.trim="form.email" type="email" autocomplete="username" placeholder="nombre@colegio.edu.pe" required autofocus>
             </div>
             <span v-if="fieldErrors.email" class="field-error">{{ fieldErrors.email[0] }}</span>
+          </div>
+          <div v-if="twoFactorRequired" class="field">
+            <label for="two_factor_code">Código de verificación</label>
+            <div class="input-with-icon">
+              <ShieldCheck :size="18" />
+              <input id="two_factor_code" v-model.trim="form.two_factor_code" autocomplete="one-time-code" placeholder="6 dígitos o código de recuperación" required autofocus>
+            </div>
+            <span v-if="fieldErrors.two_factor_code" class="field-error">{{ fieldErrors.two_factor_code[0] }}</span>
           </div>
           <div class="field">
             <label for="password">Contraseña</label>
