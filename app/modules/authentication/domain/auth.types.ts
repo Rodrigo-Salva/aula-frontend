@@ -10,6 +10,7 @@ export interface User {
   role: UserRole
   role_label: string
   active: boolean
+  two_factor_enabled: boolean
   teacher_id?: number | null
   roles: UserRoleSummary[]
   permissions: string[]
@@ -28,9 +29,19 @@ export interface LoginCredentials {
   email: string
   password: string
   deviceName?: string
+  twoFactorCode?: string
 }
 
 export interface LoginResponse {
   message: string
   data: { token: string, token_type: 'Bearer', user: User }
+}
+
+export interface AuthSession {
+  id: number
+  name: string
+  current: boolean
+  last_used_at: string | null
+  created_at: string | null
+  expires_at: string | null
 }
