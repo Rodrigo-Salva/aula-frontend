@@ -28,9 +28,12 @@ export function createPlatformRepository() {
 
   return {
     token,
-    login: (email: string, password: string) => request<{ data: { token: string, user: PlatformAdmin } }>('/auth/login', { method: 'POST', body: { email, password, device_name: 'panel-central' } }),
+    login: (email: string, password: string, twoFactorCode?: string) => request<{ data: { token: string, user: PlatformAdmin } }>('/auth/login', { method: 'POST', body: { email, password, device_name: 'panel-central', two_factor_code: twoFactorCode || undefined } }),
     me: () => request<{ data: PlatformAdmin }>('/auth/me'),
     logout: () => request('/auth/logout', { method: 'POST' }),
+    setupTwoFactor: (currentPassword: string) => request<{ data: { secret: string, provisioning_uri: string } }>('/auth/two-factor/setup', { method: 'POST', body: { current_password: currentPassword } }),
+    confirmTwoFactor: (code: string) => request<{ data: { recovery_codes: string[] } }>('/auth/two-factor/confirm', { method: 'POST', body: { code } }),
+    disableTwoFactor: (body: { current_password: string, code: string }) => request('/auth/two-factor', { method: 'DELETE', body }),
     schools: (page = 1) => request<{ data: { data: PlatformSchool[], current_page: number, last_page: number, total: number } }>('/schools', { query: { page } }),
     createSchool: (body: PlatformSchoolPayload) => request<{ data: PlatformSchool }>('/schools', { method: 'POST', body }),
     updateSchool: (id: number, body: Pick<PlatformSchoolPayload, 'name' | 'slug' | 'timezone' | 'accent'> & { limits?: Record<string, number> }) => request<{ data: PlatformSchool }>(`/schools/${id}`, { method: 'PUT', body }),

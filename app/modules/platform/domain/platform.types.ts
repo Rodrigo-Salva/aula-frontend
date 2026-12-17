@@ -1,4 +1,4 @@
-export interface PlatformAdmin { id: number, name: string, email: string, active: boolean }
+export interface PlatformAdmin { id: number, name: string, email: string, active: boolean, two_factor_enabled: boolean }
 export interface PlatformSchool {
   id: number
   name: string

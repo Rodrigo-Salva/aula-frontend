@@ -6,8 +6,8 @@ export function usePlatformSession() {
   const user = useState<PlatformAdmin | null>('platform-user', () => null)
   const initialized = useState('platform-initialized', () => false)
 
-  async function login(email: string, password: string) {
-    const response = await repository.login(email, password)
+  async function login(email: string, password: string, twoFactorCode?: string) {
+    const response = await repository.login(email, password, twoFactorCode)
     repository.token.value = response.data.token
     user.value = response.data.user
     initialized.value = true
