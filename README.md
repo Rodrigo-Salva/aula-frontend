@@ -39,7 +39,7 @@ Las pruebas E2E usan una compilación de producción y servicios HTTP simulados:
 ## Módulos incluidos
 
 - Inicio de sesión con token Sanctum, verificación TOTP en dos pasos, códigos de recuperación de un solo uso, revisión/cierre de sesiones activas y acciones según permisos dinámicos.
-- Consola central independiente para aprovisionar, editar, suspender y reactivar colegios.
+- Consola central independiente para aprovisionar, editar, suspender y reactivar colegios, protegida también con TOTP y códigos de recuperación.
 - Panel administrativo y ocupación de secciones.
 - Gestión de estudiantes, expedientes privados e importación CSV transaccional.
 - Matrículas, traslados, PDFs, exportación y promoción/renovación masiva.
