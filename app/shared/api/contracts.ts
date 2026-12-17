@@ -22,6 +22,7 @@ export interface ApiValidationError {
   message: string
   errors?: Record<string, string[]>
   statusCode?: number
+  requestId?: string
 }
 
 export type QueryValue = string | number | boolean | null | undefined

@@ -40,8 +40,8 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      apiBase: 'http://127.0.0.1:8000/api/v1',
-      platformApiBase: 'http://127.0.0.1:8000/api/platform/v1',
+      apiBase: '/api/v1',
+      platformApiBase: '/api/platform/v1',
       schoolSlug: 'demo',
     },
   },

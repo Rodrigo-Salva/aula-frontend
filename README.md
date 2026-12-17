@@ -30,7 +30,11 @@ npm run typecheck
 npm run check:architecture
 npm test
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
+
+Las pruebas E2E usan una compilación de producción y servicios HTTP simulados: validan CSP/nonce, el desafío de segundo factor y la correlación de errores sin modificar la base local.
 
 ## Módulos incluidos
 

@@ -22,6 +22,8 @@ describe('UX feedback contract', () => {
     const errors = read('../app/shared/api/errors.ts')
     for (const status of ['403', '404', '409', '422', '429', '500', '503']) assert.ok(errors.includes(`${status}:`), status)
     assert.match(errors, /No pudimos conectarnos con el servidor/)
+    assert.match(errors, /Código de soporte/)
+    assert.match(errors, /x-request-id/)
     assert.match(read('../app/components/AppModal.vue'), /AppFormErrors/)
     assert.match(read('../app/core/http/useApiClient.ts'), /validation\.capture/)
     assert.match(read('../app/modules/platform/infrastructure/platform.repository.ts'), /validation\.capture/)

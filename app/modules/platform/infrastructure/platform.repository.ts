@@ -1,5 +1,6 @@
 import { normalizeApiError } from '~/shared/api/errors'
 import { authCookieOptions } from '~/shared/security/authCookie'
+import { attachRequestId } from '~/shared/security/requestTracing'
 import type { PlatformAdmin, PlatformSchool, PlatformSchoolPayload } from '../domain/platform.types'
 
 export function createPlatformRepository() {
@@ -11,6 +12,7 @@ export function createPlatformRepository() {
     if (String(options.method || 'GET').toUpperCase() !== 'GET') validation.clear()
     const headers = new Headers(options.headers as HeadersInit | undefined)
     headers.set('Accept', 'application/json')
+    attachRequestId(headers)
     if (token.value) headers.set('Authorization', `Bearer ${token.value}`)
     try { return await $fetch<T>(path, { baseURL: config.public.platformApiBase, ...options, headers }) }
     catch (error: any) {

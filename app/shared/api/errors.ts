@@ -15,11 +15,13 @@ const statusMessages: Record<number, string> = {
 export function normalizeApiError(raw: any): Error & ApiValidationError {
   const statusCode = Number(raw?.response?.status || raw?.statusCode || raw?.status || 0) || undefined
   const payload = (raw?.data || raw?.response?._data || {}) as Partial<ApiValidationError>
+  const requestId = raw?.response?.headers?.get?.('x-request-id') || raw?.headers?.get?.('x-request-id') || undefined
   const errors = payload.errors || {}
   const details = [...new Set(Object.values(errors).flat().filter(Boolean))]
   const fallback = statusCode ? statusMessages[statusCode] : undefined
   const heading = payload.message || fallback || (raw?.message?.includes('fetch') ? 'No pudimos conectarnos con el servidor.' : raw?.message) || 'No se pudo completar la solicitud.'
   const extra = details.filter(detail => !heading.includes(detail)).slice(0, 3)
-  const message = extra.length ? `${heading}\n${extra.join('\n')}` : heading
-  return Object.assign(new Error(message), payload, { message, errors, statusCode })
+  let message = extra.length ? `${heading}\n${extra.join('\n')}` : heading
+  if (requestId && statusCode && statusCode >= 500) message += `\nCódigo de soporte: ${requestId}`
+  return Object.assign(new Error(message), payload, { message, errors, statusCode, requestId })
 }

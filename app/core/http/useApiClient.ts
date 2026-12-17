@@ -1,5 +1,6 @@
 import { normalizeApiError } from '~/shared/api/errors'
 import { authCookieOptions } from '~/shared/security/authCookie'
+import { attachRequestId } from '~/shared/security/requestTracing'
 
 /** Adaptador HTTP único: URL base, token, errores y expiración de sesión. */
 export function useApiClient() {
@@ -11,6 +12,7 @@ export function useApiClient() {
     if (String(options.method || 'GET').toUpperCase() !== 'GET') validation.clear()
     const headers = new Headers(options.headers as HeadersInit | undefined)
     headers.set('Accept', 'application/json')
+    attachRequestId(headers)
     if (config.public.schoolSlug) headers.set('X-School', config.public.schoolSlug)
     if (token.value) headers.set('Authorization', `Bearer ${token.value}`)
 

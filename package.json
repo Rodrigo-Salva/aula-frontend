@@ -9,6 +9,7 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "test": "node --test --test-isolation=none tests/*.test.mjs tests/*.test.ts",
+    "test:e2e": "npm run build && playwright test",
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
@@ -17,6 +18,7 @@
     "nuxt-security": "2.7.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@types/node": "^24.19.5",
     "typescript": "^5.9.3",
     "vue-tsc": "^3.1.5"
