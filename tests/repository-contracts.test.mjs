@@ -48,6 +48,7 @@ describe('HTTP repository contracts', () => {
     assert.match(source, /aula_platform_token/)
     assert.match(source, /platformApiBase/)
     assert.doesNotMatch(source, /aula_token['"]/)
+    for (const endpoint of ['/auth/two-factor/setup', '/auth/two-factor/confirm', '/auth/two-factor']) assert.ok(source.includes(endpoint), endpoint)
   })
 
   it('declares permission middleware on sensitive pages', () => {

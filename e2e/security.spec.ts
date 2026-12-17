@@ -61,3 +61,26 @@ test('muestra el identificador de soporte sólo ante fallos del servidor', async
 
   await expect(page.getByRole('alert')).toContainText(`Código de soporte: ${requestId}`)
 })
+
+test('el acceso central también exige el segundo factor', async ({ page }) => {
+  let submittedCode: string | undefined
+  await page.route('**/api/platform/v1/auth/login', route => {
+    submittedCode = route.request().postDataJSON()?.two_factor_code
+    return route.fulfill({
+      status: 422,
+      headers: { 'Content-Type': 'application/json' },
+      json: { message: 'Segundo factor requerido.', errors: { two_factor_code: ['Código requerido.'] } },
+    })
+  })
+
+  await page.goto('/platform/login')
+  await page.getByLabel('Correo').fill('ops@aula.local')
+  await page.getByLabel('Contraseña').fill('Platform12345')
+  await page.getByRole('button', { name: 'Ingresar al panel central' }).click()
+  await expect(page.getByLabel('Código de verificación')).toBeVisible()
+  await page.getByLabel('Código de verificación').fill('123456')
+  await page.getByRole('button', { name: 'Ingresar al panel central' }).click()
+
+  await expect.poll(() => submittedCode).toBe('123456')
+  expect(await page.context().cookies()).not.toContainEqual(expect.objectContaining({ name: 'aula_platform_token' }))
+})
