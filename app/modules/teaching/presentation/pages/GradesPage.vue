@@ -30,19 +30,31 @@ function scoreFor(enrollmentId: number, competencyId: number) {
   return score
 }
 
+// Solo cuenta la última carga: una respuesta atrasada no debe pisar otro curso o bimestre.
+let latestLoad = 0
 async function loadBase() {
+  const request = ++latestLoad
   loading.value = true
   try {
-    data.value = (await teaching.grades({ classroom_id: classroomId.value || undefined, course_id: courseId.value || undefined, term: term.value })).data
+    const sheet = (await teaching.grades({ classroom_id: classroomId.value || undefined, course_id: courseId.value || undefined, term: term.value })).data
+    if (request !== latestLoad) return
+    data.value = sheet
     if (classroomId.value && courseId.value) await loadCompetencies()
     else competencyData.value = null
   }
-  catch (error) { show('No pudimos cargar calificaciones', (error as Error).message, 'error') }
-  finally { loading.value = false }
+  catch (error) {
+    if (request !== latestLoad) return
+    competencyData.value = null
+    show('No pudimos cargar calificaciones', (error as Error).message, 'error')
+  }
+  finally { if (request === latestLoad) loading.value = false }
 }
 
 async function loadCompetencies() {
-  competencyData.value = (await teaching.competencyGrades({ classroom_id: classroomId.value, course_id: courseId.value, term: term.value })).data
+  const request = latestLoad
+  const sheet = (await teaching.competencyGrades({ classroom_id: classroomId.value, course_id: courseId.value, term: term.value })).data
+  if (request !== latestLoad) return
+  competencyData.value = sheet
   Object.keys(scores).forEach(key => delete scores[Number(key)])
   for (const enrollment of competencyData.value.enrollments) {
     scores[enrollment.id] = {}
@@ -109,7 +121,7 @@ async function removeCompetency(item: Competency) {
   <div>
     <AppPageHeader title="Calificaciones por competencias" description="Registra niveles de logro, retroalimentación y consolidado por curso y bimestre.">
       <button v-if="can('academic.manage') && data?.classroom && courseId" class="button button--secondary" @click="prepareCompetency()"><Plus :size="18" /> Nueva competencia</button>
-      <button v-if="competencyData?.competencies.length && competencyData.editable" class="button" :disabled="saving" @click="saveScores"><Save :size="18" /> {{ saving ? 'Guardando…' : 'Guardar registro' }}</button>
+      <button v-if="competencyData?.competencies.length && competencyData.editable" class="button" :disabled="saving || loading" @click="saveScores"><Save :size="18" /> {{ saving ? 'Guardando…' : 'Guardar registro' }}</button>
     </AppPageHeader>
     <div class="toolbar"><div class="toolbar-group">
       <select v-model="classroomId" class="select"><option value="">Selecciona una sección</option><option v-for="room in data?.classrooms" :key="room.id" :value="String(room.id)">{{ room.label }}</option></select>
