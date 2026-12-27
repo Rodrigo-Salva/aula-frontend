@@ -3,6 +3,7 @@ import {
   Bell, BookOpen, CalendarCheck, CircleDollarSign, ClipboardCheck, GraduationCap,
   LayoutDashboard, School, Settings, ShieldCheck, UserPlus, Users, X,
 } from '@lucide/vue'
+import { isFamilyOnly } from '~/modules/authentication/domain/authorization'
 
 defineProps<{ open: boolean }>()
 defineEmits<{ close: [] }>()
@@ -11,14 +12,14 @@ const route = useRoute()
 const { user, can } = useAuth()
 
 const items = computed(() => {
-  if (can('portal.view')) {
+  if (isFamilyOnly(user.value?.role, user.value?.permissions)) {
     return [
       { to: '/portal', label: 'Mi familia', icon: Users },
       { to: '/announcements', label: 'Comunicados', icon: Bell },
     ]
   }
   const all = [
-    { to: '/', label: 'Inicio', icon: LayoutDashboard, show: can('students.view') },
+    { to: '/', label: 'Inicio', icon: LayoutDashboard, show: can('students.view') && can('enrollments.view') },
     { to: '/students', label: 'Estudiantes', icon: Users, show: can('students.view') },
     { to: '/admissions', label: 'Admisiones', icon: UserPlus, show: can('admissions.view') },
     { to: '/announcements', label: 'Comunicados', icon: Bell, show: can('communications.view') },
