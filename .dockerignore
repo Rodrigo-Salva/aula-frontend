@@ -1,0 +1,13 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+node_modules
+.nuxt
+.output
+.data
+dist
+test-results
+playwright-report
+*.log
