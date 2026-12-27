@@ -17,7 +17,8 @@ const brand = ref<SchoolBrand>({ name: 'Aula', accent: '#176b52', logo_url: null
 
 onMounted(async () => {
   try {
-    brand.value = (await authentication.branding()).data
+    // Si la API responde otra cosa, se conserva la identidad por defecto en vez de dejar la pantalla en blanco.
+    brand.value = (await authentication.branding())?.data ?? brand.value
   }
   catch { /* El ingreso sigue disponible con la identidad predeterminada. */ }
 })
