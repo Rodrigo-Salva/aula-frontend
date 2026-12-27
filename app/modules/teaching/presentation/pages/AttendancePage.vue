@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CalendarDays, ClipboardCheck, Save } from '@lucide/vue'
+import { todayLocal } from '~/shared/utils/date'
 import type { AttendanceSheet } from '../../domain/teaching.types'
 import { useTeachingGateway } from '../../application/useTeachingGateway'
 
@@ -7,24 +8,33 @@ const teaching = useTeachingGateway()
 const { show } = useToast()
 const data = ref<AttendanceSheet | null>(null)
 const classroomId = ref('')
-const selectedDate = ref(new Date().toISOString().slice(0, 10))
+const selectedDate = ref(todayLocal())
 const loading = ref(true)
 const saving = ref(false)
 type AttendanceRow = { status: string, note: string, correction_reason: string, original: string }
 const rows = reactive<Record<number, AttendanceRow>>({})
 
+// Solo cuenta la última carga: una respuesta atrasada no debe pisar otra fecha o sección.
+let latestLoad = 0
 async function load() {
+  const request = ++latestLoad
   loading.value = true
   try {
-    data.value = (await teaching.attendance({ classroom_id: classroomId.value || undefined, on_date: selectedDate.value })).data
+    const sheet = (await teaching.attendance({ classroom_id: classroomId.value || undefined, on_date: selectedDate.value })).data
+    if (request !== latestLoad) return
+    data.value = sheet
     Object.keys(rows).forEach(key => delete rows[Number(key)])
     for (const enrollment of data.value.enrollments) {
       const record = enrollment.attendances?.[0]
       rows[enrollment.id] = { status: record?.status || 'present', note: record?.note || '', correction_reason: '', original: `${record?.status || ''}|${record?.note || ''}` }
     }
   }
-  catch (error) { show('No pudimos cargar asistencia', (error as Error).message, 'error') }
-  finally { loading.value = false }
+  catch (error) {
+    if (request !== latestLoad) return
+    if (data.value) data.value.enrollments = []
+    show('No pudimos cargar asistencia', (error as Error).message, 'error')
+  }
+  finally { if (request === latestLoad) loading.value = false }
 }
 watch([classroomId, selectedDate], load)
 onMounted(load)
@@ -48,8 +58,8 @@ function updateRow(id: number, field: 'status' | 'note' | 'correction_reason', e
 </script>
 
 <template><div>
-  <AppPageHeader title="Asistencia" description="Registra y corrige la lista diaria de cada sección."><button v-if="data?.classroom && data.enrollments.length" class="button" :disabled="saving" @click="save"><Save :size="18" /> {{ saving ? 'Guardando…' : 'Guardar asistencia' }}</button></AppPageHeader>
-  <div class="toolbar"><div class="toolbar-group"><select v-model="classroomId" class="select"><option value="">Selecciona una sección</option><option v-for="room in data?.classrooms" :key="room.id" :value="String(room.id)">{{ room.label }} · {{ room.academic_year?.name }}</option></select><input v-model="selectedDate" type="date" :max="new Date().toISOString().slice(0,10)"></div></div>
+  <AppPageHeader title="Asistencia" description="Registra y corrige la lista diaria de cada sección."><button v-if="data?.classroom && data.enrollments.length" class="button" :disabled="saving || loading" @click="save"><Save :size="18" /> {{ saving ? 'Guardando…' : 'Guardar asistencia' }}</button></AppPageHeader>
+  <div class="toolbar"><div class="toolbar-group"><select v-model="classroomId" class="select"><option value="">Selecciona una sección</option><option v-for="room in data?.classrooms" :key="room.id" :value="String(room.id)">{{ room.label }} · {{ room.academic_year?.name }}</option></select><input v-model="selectedDate" type="date" :max="todayLocal()"></div></div>
   <section class="card">
     <div v-if="loading" class="card-body"><div class="skeleton" style="height:300px" /></div>
     <div v-else-if="data?.classroom && data.enrollments.length" class="table-wrap"><table class="data-table"><thead><tr><th>Estudiante</th><th>Documento</th><th>Estado</th><th>Nota</th><th>Motivo de corrección</th></tr></thead><tbody>
