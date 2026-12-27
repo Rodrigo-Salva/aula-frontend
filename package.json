@@ -13,17 +13,20 @@
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
-    "@lucide/vue": "^1.70.0",
-    "nuxt": "4.5.2",
+    "@lucide/vue": "^1.96.0",
+    "nuxt": "4.7.1",
     "nuxt-security": "2.7.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "^24.19.5",
     "typescript": "^5.9.3",
     "vue-tsc": "^3.1.5"
   },
   "overrides": {
-    "tar": "8.1.9"
+    "tar": "8.1.9",
+    "readdir-glob": {
+      "minimatch": "^11.0.28"
+    }
   }
 }
