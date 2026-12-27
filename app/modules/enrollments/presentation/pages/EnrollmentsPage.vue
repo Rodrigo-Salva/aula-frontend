@@ -3,6 +3,7 @@ import { ArrowRightLeft, BookOpenCheck, Download, FileText, GraduationCap, Plus,
 import type { ApiList } from '~/shared/api/contracts'
 import type { Classroom } from '~/modules/academic/domain/academic.types'
 import type { Student } from '~/modules/students/domain/student.types'
+import { todayLocal } from '~/shared/utils/date'
 import { downloadBlob } from '~/shared/utils/download'
 import type { Enrollment, PromotionPreview } from '../../domain/enrollment.types'
 import { useEnrollmentsGateway } from '../../application/useEnrollmentsGateway'
@@ -30,8 +31,8 @@ const saving = ref(false)
 const selected = ref<Enrollment | null>(null)
 const form = reactive({ student_id: null as number | null, classroom_id: null as number | null, enrolled_on: '', notes: '' })
 const transferForm = reactive({ classroom_id: null as number | null, reason: '' })
-const promotionForm = reactive({ source_id: null as number | null, target_id: null as number | null, enrolled_on: new Date().toISOString().slice(0,10) })
-const { isAdmin } = useAuth()
+const promotionForm = reactive({ source_id: null as number | null, target_id: null as number | null, enrolled_on: todayLocal() })
+const { can } = useAuth()
 let timer: ReturnType<typeof setTimeout> | undefined
 
 async function load() {
@@ -64,7 +65,7 @@ async function downloadPdf(item: Enrollment, type: 'certificate' | 'report') {
   }
   catch (error) { show('No se pudo generar el PDF', (error as Error).message, 'error') }
 }
-function prepareCreate() { Object.assign(form, { student_id: null, classroom_id: null, enrolled_on: new Date().toISOString().slice(0, 10), notes: '' }); createOpen.value = true }
+function prepareCreate() { Object.assign(form, { student_id: null, classroom_id: null, enrolled_on: todayLocal(), notes: '' }); createOpen.value = true }
 async function createEnrollment() { saving.value = true; try { await enrollments.create(form); createOpen.value = false; await load(); show('Matrícula creada', 'El cupo y expediente quedaron actualizados.') } catch (error) { show('No se pudo matricular', (error as Error).message, 'error') } finally { saving.value = false } }
 async function changeStatus(item: Enrollment) { const next = item.status === 'active' ? 'cancelled' : 'active'; const reason = next === 'cancelled' ? await requestReason({title:`Anular matrícula ${item.code}`,text:'La vacante será liberada y la operación quedará registrada.',confirmLabel:'Anular matrícula',tone:'danger',input:{label:'Motivo de anulación',placeholder:'Escribe el motivo',required:true,multiline:true}}) : undefined; if (next === 'cancelled' && !reason) return; saving.value = true; try { await enrollments.status(item.id, next, reason || undefined); await load(); show(next === 'active' ? 'Matrícula reactivada' : 'Matrícula anulada', 'El cupo fue recalculado.') } catch (error) { show('No se pudo cambiar el estado', (error as Error).message, 'error') } finally { saving.value = false } }
 async function prepareTransfer(item: Enrollment) { selected.value = item; try { transferRooms.value = (await enrollments.transferOptions(item.id)).data; Object.assign(transferForm, { classroom_id: null, reason: '' }); transferOpen.value = true } catch (error) { show('No se pudieron cargar destinos', (error as Error).message, 'error') } }
@@ -78,7 +79,7 @@ async function promote(){if(!promotionForm.source_id||!promotionForm.target_id)r
   <div>
     <AppPageHeader title="Matrículas" description="Consulta las matrículas vigentes, provisionales y anuladas.">
       <button class="button button--secondary" @click="exportCsv"><Download :size="18" /> Exportar</button>
-      <button v-if="isAdmin" class="button button--secondary" @click="openPromotion"><GraduationCap :size="18" /> Promoción masiva</button>
+      <button v-if="can('enrollments.promote')" class="button button--secondary" @click="openPromotion"><GraduationCap :size="18" /> Promoción masiva</button>
       <button class="button" @click="prepareCreate"><Plus :size="18" /> Nueva matrícula</button>
     </AppPageHeader>
     <div class="toolbar">
