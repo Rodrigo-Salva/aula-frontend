@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { BadgePercent, Ban, CircleDollarSign, Download, Eye, HandCoins, Plus, RotateCcw, Search, WalletCards } from '@lucide/vue'
 import type { ApiList, ApiValidationError } from '~/shared/api/contracts'
+import { todayLocal } from '~/shared/utils/date'
 import { downloadBlob } from '~/shared/utils/download'
 import type { BillingEnrollment, Charge, FinanceStatement } from '../../domain/billing.types'
 import { useBillingGateway } from '../../application/useBillingGateway'
@@ -79,7 +80,7 @@ async function applyLateFees() {
 }
 function preparePayment(charge: Charge) {
   payCharge.value = charge
-  Object.assign(paymentForm, { amount: (charge.balance_cents / 100).toFixed(2), paid_on: new Date().toISOString().slice(0, 10), method: 'Efectivo', reference: '' })
+  Object.assign(paymentForm, { amount: (charge.balance_cents / 100).toFixed(2), paid_on: todayLocal(), method: 'Efectivo', reference: '' })
   payOpen.value = true
 }
 async function registerPayment() {
@@ -149,7 +150,7 @@ async function downloadReceipt(id: number, code: string) {
       </div>
     </AppModal>
 
-    <AppModal :open="payOpen" :title="`Registrar pago · ${payCharge?.concept || ''}`" :description="payCharge ? `Saldo ${money(payCharge.balance_cents)}` : ''" @close="payOpen = false"><form @submit.prevent="registerPayment"><div class="form-grid"><div class="field"><label>Importe</label><input v-model="paymentForm.amount" inputmode="decimal" required></div><div class="field"><label>Fecha</label><input v-model="paymentForm.paid_on" type="date" required></div><div class="field"><label>Medio</label><select v-model="paymentForm.method"><option>Efectivo</option><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Tarjeta</option></select></div><div class="field"><label>Referencia</label><input v-model.trim="paymentForm.reference"></div></div><div class="form-actions"><button type="button" class="button button--secondary" @click="payOpen = false">Cancelar</button><button class="button" :disabled="busy">Registrar pago</button></div></form></AppModal>
+    <AppModal :open="payOpen" :title="`Registrar pago · ${payCharge?.concept || ''}`" :description="payCharge ? `Saldo ${money(payCharge.balance_cents)}` : ''" @close="payOpen = false"><form @submit.prevent="registerPayment"><div class="form-grid"><div class="field"><label>Importe</label><input v-model="paymentForm.amount" inputmode="decimal" required></div><div class="field"><label>Fecha</label><input v-model="paymentForm.paid_on" type="date" required></div><div class="field"><label>Medio</label><select v-model="paymentForm.method"><option>Efectivo</option><option>Yape / Plin</option><option>Transferencia</option><option>Tarjeta</option></select></div><div class="field"><label>Referencia</label><input v-model.trim="paymentForm.reference"></div></div><div class="form-actions"><button type="button" class="button button--secondary" @click="payOpen = false">Cancelar</button><button class="button" :disabled="busy">Registrar pago</button></div></form></AppModal>
   </div>
 </template>
 

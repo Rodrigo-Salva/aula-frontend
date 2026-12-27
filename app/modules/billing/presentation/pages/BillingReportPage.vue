@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Banknote, CreditCard, Download, LockKeyhole, LockKeyholeOpen, ReceiptText } from '@lucide/vue'
+import { todayLocal } from '~/shared/utils/date'
 import { downloadBlob } from '~/shared/utils/download'
 import type { BillingReport } from '../../domain/billing.types'
 import { useBillingGateway } from '../../application/useBillingGateway'
 
-const billing=useBillingGateway();const{show}=useToast();const{money,date}=useFormat();const{isAdmin}=useAuth();const loading=ref(true);const saving=ref(false);const data=ref<BillingReport|null>(null)
+const billing=useBillingGateway();const{show}=useToast();const{money,date}=useFormat();const{can}=useAuth();const loading=ref(true);const saving=ref(false);const data=ref<BillingReport|null>(null)
 const{prompt:requestText}=useActionDialog()
-const today=new Date();const filters=reactive({from:new Date(today.getFullYear(),today.getMonth(),1).toISOString().slice(0,10),to:today.toISOString().slice(0,10),method:''})
+const today=new Date();const filters=reactive({from:todayLocal(new Date(today.getFullYear(),today.getMonth(),1)),to:todayLocal(today),method:''})
 async function load(){loading.value=true;try{data.value=(await billing.report({...filters,method:filters.method||undefined})).data}catch(error){show('No pudimos cargar el reporte',(error as Error).message,'error')}finally{loading.value=false}}
 onMounted(load)
 const total=computed(()=>data.value?.totals.reduce((sum,row)=>sum+row.amount_cents,0)||0)
@@ -17,7 +18,7 @@ async function receipt(paymentId:number,code:string){try{downloadBlob(await bill
 </script>
 
 <template><div>
-  <AppPageHeader title="Reporte de caja" description="Cobros del período, métodos de pago y saldos pendientes."><button class="button button--secondary" @click="exportCsv('payments')"><Download :size="18" /> Cobros CSV</button><button class="button button--secondary" @click="exportCsv('debts')"><Download :size="18" /> Deudas CSV</button><button v-if="isAdmin&&data?.closing?.is_closed" class="button button--secondary" :disabled="saving" @click="reopenCash"><LockKeyholeOpen :size="18" /> Reabrir caja</button><button v-else-if="isAdmin&&data" class="button" :disabled="saving" @click="closeCash"><LockKeyhole :size="18" /> Cerrar {{date(filters.to)}}</button></AppPageHeader>
+  <AppPageHeader title="Reporte de caja" description="Cobros del período, métodos de pago y saldos pendientes."><button class="button button--secondary" @click="exportCsv('payments')"><Download :size="18" /> Cobros CSV</button><button class="button button--secondary" @click="exportCsv('debts')"><Download :size="18" /> Deudas CSV</button><button v-if="can('billing.close')&&data?.closing?.is_closed" class="button button--secondary" :disabled="saving" @click="reopenCash"><LockKeyholeOpen :size="18" /> Reabrir caja</button><button v-else-if="can('billing.close')&&data" class="button" :disabled="saving" @click="closeCash"><LockKeyhole :size="18" /> Cerrar {{date(filters.to)}}</button></AppPageHeader>
   <div class="toolbar report-filters"><div class="toolbar-group"><label>Desde <input v-model="filters.from" type="date"></label><label>Hasta <input v-model="filters.to" type="date"></label><select v-model="filters.method" class="select"><option value="">Todos los métodos</option><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>Yape / Plin</option></select><button class="button" @click="load">Aplicar</button></div></div>
   <div v-if="loading" class="stats-grid"><div v-for="i in 3" :key="i" class="card skeleton" style="height:125px" /></div>
   <template v-else-if="data"><div class="stats-grid"><article class="card stat-card"><div><p>Total cobrado</p><strong class="money-value">{{money(total)}}</strong><small>{{data.payments.data.length}} movimientos mostrados</small></div><div class="stat-icon"><Banknote :size="23" /></div></article><article class="card stat-card"><div><p>Métodos utilizados</p><strong>{{data.totals.length}}</strong><small>En el período seleccionado</small></div><div class="stat-icon stat-icon--blue"><CreditCard :size="23" /></div></article><article class="card stat-card"><div><p>Saldos destacados</p><strong>{{data.debts.length}}</strong><small>Cuotas con deuda</small></div><div class="stat-icon stat-icon--gold"><ReceiptText :size="23" /></div></article></div>
