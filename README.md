@@ -1,4 +1,4 @@
-# Aula — frontend
+# Aula — frontend new app
 
 Aplicación cliente de la API escolar construida con Nuxt 4, Vue 3 y TypeScript.
 
