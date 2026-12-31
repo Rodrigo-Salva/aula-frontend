@@ -4,6 +4,7 @@ import type { Classroom } from '~/modules/academic/domain/academic.types'
 import type { ApiList, ApiValidationError } from '~/shared/api/contracts'
 import { formatDate } from '~/shared/utils/format'
 import { useCommunicationsGateway } from '../../application/useCommunicationsGateway'
+import { useUnreadAnnouncements } from '../../application/useUnreadAnnouncements'
 import type { Announcement, AnnouncementPayload } from '../../domain/communication.types'
 
 const gateway = useCommunicationsGateway()
@@ -64,11 +65,18 @@ async function publish(item: Announcement) {
   catch (error) { show('No se pudo publicar', (error as Error).message, 'error') }
   finally { saving.value = false }
 }
+const route = useRoute()
+const { refresh: refreshUnread } = useUnreadAnnouncements()
+// La campana enlaza con ?item=<id> para abrir ese comunicado.
+watch([() => route.query.item, announcements], ([id]) => {
+  const found = announcements.value.find(entry => entry.id === Number(id))
+  if (found) openAnnouncement(found)
+})
 async function openAnnouncement(item: Announcement) {
   selected.value = item
   detailOpen.value = true
   if (item.status === 'published' && !item.read) {
-    try { await gateway.markRead(item.id); item.read = true }
+    try { await gateway.markRead(item.id); item.read = true; await refreshUnread() }
     catch (error) { show('No se pudo confirmar la lectura', (error as Error).message, 'error') }
   }
 }
