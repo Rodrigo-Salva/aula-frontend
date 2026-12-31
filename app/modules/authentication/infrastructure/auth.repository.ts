@@ -5,6 +5,7 @@ import type { AuthSession, LoginCredentials, LoginResponse, SchoolBrand, User } 
 export function createAuthRepository(api: ApiClient) {
   return {
     branding: () => api.request<ApiItem<SchoolBrand>>('/school'),
+    logo: () => api.request<Blob>('/school/logo', { responseType: 'blob' }),
     login: (credentials: LoginCredentials) => api.request<LoginResponse>('/auth/login', {
       method: 'POST',
       body: { email: credentials.email, password: credentials.password, device_name: credentials.deviceName || 'navegador', two_factor_code: credentials.twoFactorCode || undefined },
