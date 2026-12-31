@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Bell, LogOut, Menu, Search } from '@lucide/vue'
+import { LogOut, Menu } from '@lucide/vue'
+import NotificationBell from '~/modules/communications/presentation/components/NotificationBell.vue'
+import GlobalSearch from '~/modules/students/presentation/components/GlobalSearch.vue'
 
 defineEmits<{ toggleMenu: [] }>()
-const { user, logout } = useAuth()
+const { user, logout, can } = useAuth()
 const route = useRoute()
 
 const pageTitle = computed(() => {
@@ -32,8 +34,8 @@ const today = new Intl.DateTimeFormat('es-PE', { weekday: 'long', day: 'numeric'
       </div>
     </div>
     <div class="topbar-actions">
-      <button class="icon-button hide-mobile" aria-label="Buscar"><Search :size="19" /></button>
-      <button class="icon-button hide-mobile" aria-label="Notificaciones"><Bell :size="19" /></button>
+      <GlobalSearch v-if="can('students.view')" />
+      <NotificationBell v-if="can('communications.view')" />
       <NuxtLink to="/profile" class="topbar-user">{{ user?.name }}</NuxtLink>
       <button class="icon-button" aria-label="Cerrar sesión" title="Cerrar sesión" @click="logout">
         <LogOut :size="19" />
