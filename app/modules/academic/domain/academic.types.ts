@@ -6,6 +6,7 @@ export interface AcademicYear {
   is_open: boolean
   classrooms_count?: number
   terms?: AcademicTerm[]
+  document_requirements?: { level: string, kind: string }[]
 }
 
 export interface AcademicTerm { id: number, academic_year_id: number, number: number, name: string, starts_on: string, ends_on: string, status: 'open' | 'closed' | 'published', change_reason?: string | null }
