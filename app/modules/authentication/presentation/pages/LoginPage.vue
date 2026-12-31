@@ -1,27 +1,18 @@
 <script setup lang="ts">
 import { Eye, EyeOff, GraduationCap, LockKeyhole, Mail, ShieldCheck } from '@lucide/vue'
 import type { ApiValidationError } from '~/shared/api/contracts'
-import type { SchoolBrand } from '../../domain/auth.types'
 import { homePathFor } from '../../domain/authorization'
-import { useAuthenticationGateway } from '../../application/useAuthenticationGateway'
+import { useSchoolBrand } from '../../application/useSchoolBrand'
 
-
-const authentication = useAuthenticationGateway()
+const { brand, logo, load: loadBrand } = useSchoolBrand()
 const { login, loading } = useAuth()
 const form = reactive({ email: '', password: '', two_factor_code: '' })
 const twoFactorRequired = ref(false)
 const showPassword = ref(false)
 const error = ref('')
 const fieldErrors = ref<Record<string, string[]>>({})
-const brand = ref<SchoolBrand>({ name: 'Aula', accent: '#176b52', logo_url: null })
 
-onMounted(async () => {
-  try {
-    // Si la API responde otra cosa, se conserva la identidad por defecto en vez de dejar la pantalla en blanco.
-    brand.value = (await authentication.branding())?.data ?? brand.value
-  }
-  catch { /* El ingreso sigue disponible con la identidad predeterminada. */ }
-})
+onMounted(loadBrand)
 
 async function submit() {
   error.value = ''
@@ -40,10 +31,10 @@ async function submit() {
 </script>
 
 <template>
-  <div class="login-page" :style="{ '--primary': brand.accent }">
+  <div class="login-page">
     <section class="login-panel">
       <div class="login-brand">
-        <div class="brand-mark"><GraduationCap :size="23" /></div>
+        <div class="brand-mark"><img v-if="logo" :src="logo" alt="" class="login-logo"><GraduationCap v-else :size="23" /></div>
         <strong>{{ brand.name }}</strong>
       </div>
       <div class="login-copy">
@@ -95,6 +86,7 @@ async function submit() {
 </template>
 
 <style scoped>
+.login-logo { width: 100%; height: 100%; border-radius: inherit; background: #fff; object-fit: contain; }
 .input-with-icon { position: relative; }
 .input-with-icon > svg { position: absolute; top: 50%; left: 13px; z-index: 1; color: var(--muted); transform: translateY(-50%); }
 .input-with-icon input { width: 100%; padding-left: 42px; }
