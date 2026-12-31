@@ -3,6 +3,7 @@ import {
   Bell, BookOpen, CalendarCheck, CircleDollarSign, ClipboardCheck, GraduationCap,
   LayoutDashboard, School, Settings, ShieldCheck, UserPlus, Users, X,
 } from '@lucide/vue'
+import { useSchoolBrand } from '~/modules/authentication/application/useSchoolBrand'
 import { isFamilyOnly } from '~/modules/authentication/domain/authorization'
 
 defineProps<{ open: boolean }>()
@@ -10,6 +11,8 @@ defineEmits<{ close: [] }>()
 
 const route = useRoute()
 const { user, can } = useAuth()
+const { brand, logo, load: loadBrand } = useSchoolBrand()
+onMounted(loadBrand)
 
 const items = computed(() => {
   if (isFamilyOnly(user.value?.role, user.value?.permissions)) {
@@ -46,9 +49,9 @@ function active(path: string) {
   <div v-if="open" class="sidebar-backdrop" @click="$emit('close')" />
   <aside class="sidebar" :class="{ 'sidebar--open': open }">
     <div class="brand">
-      <div class="brand-mark"><GraduationCap :size="24" /></div>
+      <div class="brand-mark"><img v-if="logo" :src="logo" alt="" class="brand-logo"><GraduationCap v-else :size="24" /></div>
       <div>
-        <strong>Aula</strong>
+        <strong class="brand-name">{{ brand.name }}</strong>
         <span>Gestión escolar</span>
       </div>
       <button class="icon-button sidebar-close" aria-label="Cerrar menú" @click="$emit('close')">
@@ -80,3 +83,7 @@ function active(path: string) {
     </div>
   </aside>
 </template>
+
+<style scoped>
+.brand-logo{width:100%;height:100%;border-radius:inherit;background:#fff;object-fit:contain}.brand-name{overflow-wrap:anywhere}
+</style>
