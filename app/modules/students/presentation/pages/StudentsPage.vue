@@ -22,6 +22,10 @@ async function load() {
   catch (error) { show('No pudimos cargar estudiantes', (error as Error).message, 'error') }
 }
 
+// El buscador de la barra superior llega aquí con ?q=<documento>.
+const route = useRoute()
+watch(() => route.query.q, (value) => { if (typeof value === 'string') query.value = value }, { immediate: true })
+
 watch([query, activeFilter], () => {
   clearTimeout(searchTimer)
   page.value = 1
